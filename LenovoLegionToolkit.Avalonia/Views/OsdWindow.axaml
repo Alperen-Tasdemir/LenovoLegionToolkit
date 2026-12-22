@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LenovoLegionToolkit.Avalonia.Views.OsdWindow"
+        Width="280"
+        SizeToContent="Height"
+        CanResize="False"
+        SystemDecorations="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Focusable="False"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent">
+
+    <Border Background="#EB12151C"
+            BorderBrush="#364156"
+            BorderThickness="1"
+            CornerRadius="14"
+            Padding="16,12"
+            Margin="10">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" Color="#99000000" OffsetX="0" OffsetY="6" />
+        </Border.Effect>
+        <Grid ColumnDefinitions="Auto,*">
+            <Border x:Name="AccentDot"
+                    Width="10"
+                    Height="10"
+                    CornerRadius="5"
+                    Margin="0,0,12,0"
+                    VerticalAlignment="Center"
+                    Background="#3B82F6" />
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock x:Name="TitleBlock"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="#94A3B8" />
+                <TextBlock x:Name="SubtitleBlock"
+                           FontSize="15"
+                           FontWeight="Bold"
+                           Foreground="#F8FAFC" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

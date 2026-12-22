@@ -1,0 +1,345 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:LenovoLegionToolkit.Avalonia.ViewModels"
+        xmlns:controls="clr-namespace:LenovoLegionToolkit.Avalonia.Controls"
+        x:Class="LenovoLegionToolkit.Avalonia.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Lenovo Legion Toolkit Next"
+        Icon="/Assets/icon.ico"
+        Width="920"
+        Height="640"
+        MinWidth="760"
+        MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppWindowBrush}"
+        TransparencyLevelHint="Mica,AcrylicBlur,Transparent"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome">
+
+    <Grid RowDefinitions="Auto,*" Margin="20,38,20,20">
+        <!-- Top Title / Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+            <StackPanel Spacing="2">
+                <TextBlock Text="Lenovo Legion Toolkit Next"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding ModelName}"
+                           FontSize="12.5"
+                           Foreground="{StaticResource TextSecondaryBrush}" />
+            </StackPanel>
+
+            <Button Grid.Column="1"
+                    Classes="segment"
+                    Padding="12,8"
+                    Command="{Binding RefreshAllCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <PathIcon Width="14" Height="14" Data="{StaticResource IconRefresh}" />
+                    <TextBlock Text="Yenile" FontSize="12" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Main Tab Content -->
+        <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedTabIndex}">
+            <!-- TAB 1: Genel Bakış -->
+            <TabItem Header="Genel Bakış">
+                <ScrollViewer Padding="0,12,4,0">
+                    <StackPanel Spacing="14">
+                        <!-- Feedback Banner -->
+                        <Border IsVisible="{Binding HasFeedbackMessage}"
+                                Background="#29EF4444"
+                                BorderBrush="#66EF4444"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding FeedbackMessage}"
+                                           Foreground="#FCA5A5"
+                                           FontSize="12.5"
+                                           VerticalAlignment="Center"
+                                           TextWrapping="Wrap" />
+                                <Button Grid.Column="1" Classes="iconBtn" Command="{Binding DismissFeedbackCommand}">
+                                    <PathIcon Width="13" Height="13" Foreground="#FCA5A5" Data="{StaticResource IconClose}" />
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Telemetry Row -->
+                        <Grid ColumnDefinitions="*,*">
+                            <Border Grid.Column="0" Classes="card" Padding="14" Margin="0,0,6,0">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <PathIcon Width="16" Height="16" Margin="0,0,8,0" Foreground="{StaticResource TextSecondaryBrush}" Data="{StaticResource IconCpu}" />
+                                        <TextBlock Grid.Column="1" Text="İşlemci (CPU)" FontSize="13.5" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding CpuTempText}" FontSize="22" FontWeight="Bold"
+                                                   Foreground="{Binding CpuTempBrush}" />
+                                    </Grid>
+                                    <controls:SparklineControl Height="46" Values="{Binding CpuHistory}" StrokeBrush="{Binding CpuTempBrush}" />
+                                    <TextBlock Text="{Binding CpuMetaText}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Classes="card" Padding="14" Margin="6,0,0,0">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <PathIcon Width="16" Height="16" Margin="0,0,8,0" Foreground="{StaticResource TextSecondaryBrush}" Data="{StaticResource IconGpu}" />
+                                        <TextBlock Grid.Column="1" Text="Ekran Kartı (GPU)" FontSize="13.5" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding GpuTempText}" FontSize="22" FontWeight="Bold"
+                                                   Foreground="{Binding GpuTempBrush}" />
+                                    </Grid>
+                                    <controls:SparklineControl Height="46" Values="{Binding GpuHistory}" StrokeBrush="{Binding GpuTempBrush}" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding GpuMetaText}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                                   Margin="0,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <Button Grid.Column="1" Classes="segment" Padding="8,4"
+                                                IsVisible="{Binding CanDeactivateGpu}"
+                                                Command="{Binding DeactivateGpuCommand}">
+                                            <TextBlock Text="dGPU Uyut" FontSize="11" />
+                                        </Button>
+                                    </Grid>
+                                    <TextBlock Text="{Binding GpuActivityText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Power Mode -->
+                        <Border Classes="card" Padding="14" IsVisible="{Binding IsPowerModeSupported}">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Güç Modu (EC + Windows Senkron)" FontSize="13.5" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="Mod değiştiriliyor..." FontSize="12" Foreground="#60A5FA"
+                                               IsVisible="{Binding IsPowerModeSwitching}" />
+                                </Grid>
+
+                                <UniformGrid Rows="1">
+                                    <Button Classes="segment" Margin="0,0,4,0" Classes.active="{Binding IsQuietSelected}"
+                                            IsEnabled="{Binding !IsPowerModeSwitching}"
+                                            Command="{Binding SetPowerModeCommand}" CommandParameter="Quiet">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                            <PathIcon Width="16" Height="16" Data="{StaticResource IconQuiet}" />
+                                            <TextBlock Text="Sessiz" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="segment" Margin="4,0,4,0" Classes.active="{Binding IsBalanceSelected}"
+                                            IsEnabled="{Binding !IsPowerModeSwitching}"
+                                            Command="{Binding SetPowerModeCommand}" CommandParameter="Balance">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                            <PathIcon Width="16" Height="16" Data="{StaticResource IconBalance}" />
+                                            <TextBlock Text="Dengeli" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="segment" Margin="4,0,4,0" Classes.active="{Binding IsPerformanceSelected}"
+                                            IsEnabled="{Binding !IsPowerModeSwitching}"
+                                            Command="{Binding SetPowerModeCommand}" CommandParameter="Performance">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                            <PathIcon Width="16" Height="16" Data="{StaticResource IconPerformance}" />
+                                            <TextBlock Text="Performans" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="segment" Margin="4,0,0,0" Classes.active="{Binding IsGodModeSelected}"
+                                            IsVisible="{Binding IsGodModeAvailable}"
+                                            IsEnabled="{Binding !IsPowerModeSwitching}"
+                                            Command="{Binding SetPowerModeCommand}" CommandParameter="GodMode">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                            <PathIcon Width="16" Height="16" Data="{StaticResource IconCustom}" />
+                                            <TextBlock Text="Özel (Custom)" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Quick Controls -->
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                            <Button Grid.Row="0" Grid.Column="0" Classes="tile" Padding="14" Margin="0,0,5,5" Command="{Binding ToggleMicrophoneCommand}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Width="38" Height="38" CornerRadius="10" Background="#1E2533" Margin="0,0,12,0">
+                                        <Panel>
+                                            <PathIcon Width="18" Height="18" IsVisible="{Binding IsMicrophoneOn}" Foreground="{Binding MicrophoneAccentBrush}" Data="{StaticResource IconMicOn}" />
+                                            <PathIcon Width="18" Height="18" IsVisible="{Binding !IsMicrophoneOn}" Foreground="{Binding MicrophoneAccentBrush}" Data="{StaticResource IconMicOff}" />
+                                        </Panel>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="Mikrofon" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <TextBlock Text="{Binding MicrophoneStatusText}" FontSize="12.5" FontWeight="Medium" Foreground="{Binding MicrophoneAccentBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+
+                            <Button Grid.Row="0" Grid.Column="1" Classes="tile" Padding="14" Margin="5,0,0,5" Command="{Binding RefreshCameraCommand}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Width="38" Height="38" CornerRadius="10" Background="#1E2533" Margin="0,0,12,0">
+                                        <Panel>
+                                            <PathIcon Width="18" Height="18" IsVisible="{Binding IsCameraOpen}" Foreground="{Binding CameraAccentBrush}" Data="{StaticResource IconCameraOn}" />
+                                            <PathIcon Width="18" Height="18" IsVisible="{Binding !IsCameraOpen}" Foreground="{Binding CameraAccentBrush}" Data="{StaticResource IconCameraOff}" />
+                                        </Panel>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="Kamera (E-Shutter)" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <TextBlock Text="{Binding CameraStatusText}" FontSize="12.5" FontWeight="Medium" Foreground="{Binding CameraAccentBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+
+                            <Button Grid.Row="1" Grid.Column="0" Classes="tile" Padding="14" Margin="0,5,5,0" Command="{Binding ToggleTouchpadCommand}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Width="38" Height="38" CornerRadius="10" Background="#1E2533" Margin="0,0,12,0">
+                                        <Panel>
+                                            <PathIcon Width="18" Height="18" IsVisible="{Binding IsTouchpadOpen}" Foreground="{Binding TouchpadAccentBrush}" Data="{StaticResource IconTouchpadOn}" />
+                                            <PathIcon Width="18" Height="18" IsVisible="{Binding !IsTouchpadOpen}" Foreground="{Binding TouchpadAccentBrush}" Data="{StaticResource IconTouchpadOff}" />
+                                        </Panel>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="Touchpad" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <TextBlock Text="{Binding TouchpadStatusText}" FontSize="12.5" FontWeight="Medium" Foreground="{Binding TouchpadAccentBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+
+                            <Button Grid.Row="1" Grid.Column="1" Classes="tile" Padding="14" Margin="5,5,0,0" Command="{Binding CycleKeyboardCommand}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Width="38" Height="38" CornerRadius="10" Background="#1E2533" Margin="0,0,12,0">
+                                        <PathIcon Width="18" Height="18" Foreground="{Binding KeyboardAccentBrush}" Data="{StaticResource IconKeyboard}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="Klavye Işığı" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="{Binding KeyboardStatusText}" FontSize="12.5" FontWeight="Medium" Foreground="{Binding KeyboardAccentBrush}" />
+                                            <TextBlock Text="{Binding KeyboardKindText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                        </Grid>
+
+                        <!-- Battery -->
+                        <Border Classes="card" Padding="14">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <PathIcon Width="16" Height="16" Margin="0,0,8,0" Foreground="{StaticResource TextSecondaryBrush}" Data="{StaticResource IconBattery}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding BatteryStatsText}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding BatteryHealthText}" FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                </Grid>
+
+                                <UniformGrid Rows="1" IsVisible="{Binding IsBatteryModeSupported}">
+                                    <Button Classes="segment" Margin="0,0,4,0" Classes.active="{Binding IsConservationSelected}"
+                                            Command="{Binding SetBatteryModeCommand}" CommandParameter="Conservation">
+                                        <TextBlock Text="Koruma Modu (%80)" FontSize="12" />
+                                    </Button>
+                                    <Button Classes="segment" Margin="4,0,4,0" Classes.active="{Binding IsNormalBatterySelected}"
+                                            Command="{Binding SetBatteryModeCommand}" CommandParameter="Normal">
+                                        <TextBlock Text="Normal" FontSize="12" />
+                                    </Button>
+                                    <Button Classes="segment" Margin="4,0,0,0" Classes.active="{Binding IsRapidChargeSelected}"
+                                            Command="{Binding SetBatteryModeCommand}" CommandParameter="RapidCharge">
+                                        <TextBlock Text="Hızlı Şarj" FontSize="12" />
+                                    </Button>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: Cihaz & Sistem -->
+            <TabItem Header="Cihaz ve Sistem">
+                <ScrollViewer Padding="0,12,4,0">
+                    <StackPanel Spacing="10">
+                        <Border Classes="card" Padding="14">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Donanım Bilgileri" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Text="Model" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" Text="{Binding ModelName}" Foreground="{StaticResource TextPrimaryBrush}" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,0,6" Text="Machine Type" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" Text="{Binding MachineTypeText}" Foreground="{StaticResource TextPrimaryBrush}" />
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Text="BIOS" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,0,0,6" Text="{Binding BiosVersionText}" Foreground="{StaticResource TextPrimaryBrush}" />
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,0,0,6" Text="SmartFan / LZ" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,0,0,6" Text="{Binding SmartFanVersionText}" Foreground="{StaticResource TextPrimaryBrush}" />
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Özellikler" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CapabilitiesSummaryText}" TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="card" Padding="14">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Lenovo Yazılım Durumu" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Text="Lenovo Vantage" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" Text="{Binding VantageStatusText}" Foreground="{StaticResource TextPrimaryBrush}" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,0,6" Text="Legion Zone" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" Text="{Binding LegionZoneStatusText}" Foreground="{StaticResource TextPrimaryBrush}" />
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Lenovo Hotkeys" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding FnKeysStatusText}" Foreground="{StaticResource TextPrimaryBrush}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 3: Ayarlar -->
+            <TabItem Header="Ayarlar">
+                <ScrollViewer Padding="0,12,4,0">
+                    <StackPanel Spacing="10">
+                        <Border Classes="card" Padding="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="Donanım Tuşları İçin Mini OSD Bildirimleri" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Fn+Q, Fn+F4, Fn+F10, Fn+Space ve kamera anahtarı değişimlerinde ekran altında ufak bildirim gösterir." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding OsdEnabled}" OnContent="Açık" OffContent="Kapalı" />
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="card" Padding="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="Windows Açılışında Başlat (Tray)" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Yönetici haklarıyla görev zamanlayıcısı üzerinden arka planda açılır." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutorunEnabled}" OnContent="Açık" OffContent="Kapalı" />
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="card" Padding="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="Log Klasörü" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Hata ayıklama ve izleme loglarını Explorer içinde aç." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="segment" Padding="14,8" Command="{Binding OpenLogsFolderCommand}">
+                                    <TextBlock Text="Logları Aç" FontSize="12" />
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="card" Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Hakkında &amp; Lisans" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="Lenovo Legion Toolkit Next — Avalonia UI arayüzü, Bartosz Cichecki tarafından geliştirilen LenovoLegionToolkit.Lib çekirdeği üzerine inşa edilmiştir. GNU GPL v3 lisansı ile açık kaynaktır."
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
